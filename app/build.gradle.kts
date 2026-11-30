@@ -8,7 +8,7 @@ plugins {
 val appVersionName = providers.gradleProperty("substratal.appVersion").get()
 // In-app help opens the Substratal Hub help center that every Hub app shares.
 val helpBaseUrl = providers.gradleProperty("substratal.helpBaseUrl")
-    .orElse("https://compositecode.github.io/substratalapps-applications-specs/help/").get()
+    .orElse("https://specs.substratalapps.com/help/").get()
 val apiEnvironment = providers.gradleProperty("substratal.apiEnvironment").orElse("PRODUCTION").get()
 
 android {

@@ -2,7 +2,7 @@
 
 The Android management app for the [Substratal Apps Platform API](https://compositecode.github.io/substratalapps.com/). It's the Android build of the Substratal Hub defined in [substratalapps-applications-specs](https://github.com/CompositeCode/substratalapps-applications-specs), built admin-first, plus a new Operations section for monitoring the API.
 
-Help pages live in the **Substratal Hub help center**, shared by every Hub app: <https://compositecode.github.io/substratalapps-applications-specs/help/> (source: `help/` in [substratalapps-applications-specs](https://github.com/CompositeCode/substratalapps-applications-specs)). Every screen's **?** button opens its page there.
+Help pages live in the **Substratal Hub help center**, shared by every Hub app: <https://specs.substratalapps.com/help/> (source: `help/` in [substratalapps-applications-specs](https://github.com/CompositeCode/substratalapps-applications-specs)). Every screen's **?** button opens its page there.
 
 ## API versioning: no `/v1` in the URL
 
