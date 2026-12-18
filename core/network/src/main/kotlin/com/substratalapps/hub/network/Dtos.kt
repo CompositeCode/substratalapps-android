@@ -70,13 +70,51 @@ data class User(
     val id: String,
     val email: String? = null,
     @SerialName("email_verified") val emailVerified: Boolean = false,
+    @SerialName("pending_email") val pendingEmail: String? = null,
     val status: String,
     @SerialName("mfa_enabled") val mfaEnabled: Boolean = false,
+    @SerialName("mfa_enrollment_required") val mfaEnrollmentRequired: Boolean = false,
+    @SerialName("signup_application_id") val signupApplicationId: String? = null,
     @SerialName("test_mode") val testMode: Boolean = false,
     @SerialName("created_at") val createdAt: String? = null,
     @SerialName("last_login_at") val lastLoginAt: String? = null,
+    @SerialName("expires_at") val expiresAt: String? = null,
     val plan: String? = null,
+    @SerialName("plan_sources") val planSources: List<PlanSource> = emptyList(),
 )
+
+/** What gives a User Standard: their own subscription (`user`) or an Organization's. */
+@Serializable
+data class PlanSource(val type: String, val id: String)
+
+/** `PATCH /users/{id}` (sent with `If-Match`). Only the fields being changed are sent. */
+@Serializable
+data class UserPatch(val status: String? = null)
+
+@Serializable
+data class Profile(
+    @SerialName("display_name") val displayName: String? = null,
+    @SerialName("avatar_url") val avatarUrl: String? = null,
+    @SerialName("contact_email") val contactEmail: String? = null,
+)
+
+@Serializable
+data class Session(
+    val id: String,
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("last_seen_at") val lastSeenAt: String? = null,
+    @SerialName("expires_at") val expiresAt: String? = null,
+    @SerialName("ip_address") val ipAddress: String? = null,
+    @SerialName("user_agent") val userAgent: String? = null,
+    val amr: List<String> = emptyList(),
+    val current: Boolean = false,
+)
+
+@Serializable
+data class RevokeAllRequest(@SerialName("keep_current") val keepCurrent: Boolean = false)
+
+@Serializable
+data class RevokeAllResult(val revoked: Int)
 
 @Serializable
 data class ApplicationSummary(

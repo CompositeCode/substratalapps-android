@@ -1,7 +1,11 @@
 package com.substratalapps.hub.network
 
 import kotlinx.serialization.json.JsonObject
+import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
+import retrofit2.http.Header
+import retrofit2.http.PATCH
 import retrofit2.http.GET
 import retrofit2.http.Headers
 import retrofit2.http.POST
@@ -37,6 +41,35 @@ interface SubstratalApi {
 
     @GET("users/{id}")
     suspend fun getUser(@Path("id") id: String = "me"): User
+
+    /** With its `ETag`, for a later `If-Match` (see [versioned]). */
+    @GET("users/{id}")
+    suspend fun getUserVersioned(@Path("id") id: String): Response<User>
+
+    @PATCH("users/{id}")
+    suspend fun patchUser(@Path("id") id: String, @Header("If-Match") etag: String, @Body body: UserPatch): Response<User>
+
+    @GET("users/{id}/profile")
+    suspend fun getProfile(@Path("id") id: String): Profile
+
+    @GET("users/{id}/sessions")
+    suspend fun listSessions(
+        @Path("id") id: String,
+        @Query("limit") limit: Int = 25,
+        @Query("cursor") cursor: String? = null,
+    ): Page<Session>
+
+    @DELETE("users/{id}/sessions/{sessionId}")
+    suspend fun revokeSession(@Path("id") id: String, @Path("sessionId") sessionId: String): Response<Unit>
+
+    @POST("users/{id}/sessions/revoke-all")
+    suspend fun revokeAllSessions(@Path("id") id: String, @Body body: RevokeAllRequest = RevokeAllRequest()): RevokeAllResult
+
+    @POST("users/{id}/invitation")
+    suspend fun resendInvitation(@Path("id") id: String): Response<Unit>
+
+    @DELETE("users/{id}/mfa/totp")
+    suspend fun resetMfa(@Path("id") id: String): Response<Unit>
 
     @GET("users")
     suspend fun listUsers(
