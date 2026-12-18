@@ -141,6 +141,7 @@ interface SubstratalApi {
         @Query("cursor") cursor: String? = null,
         @Query("status") status: String? = null,
         @Query("q") query: String? = null,
+        @Query("role_id") roleId: String? = null,
     ): Page<User>
 
     @GET("users/{id}/roles")
@@ -150,7 +151,18 @@ interface SubstratalApi {
     suspend fun listRoles(
         @Query("scope") scope: String = "platform",
         @Query("limit") limit: Int = 50,
+        @Query("cursor") cursor: String? = null,
+        @Query("include") include: String? = null,
     ): Page<Role>
+
+    @GET("roles/{id}")
+    suspend fun getRoleVersioned(@Path("id") id: String): Response<Role>
+
+    @PATCH("roles/{id}")
+    suspend fun patchRole(@Path("id") id: String, @Header("If-Match") etag: String, @Body body: RolePatch): Response<Role>
+
+    @DELETE("roles/{id}")
+    suspend fun deleteRole(@Path("id") id: String): Response<Unit>
 
     @GET("applications")
     suspend fun listApplications(

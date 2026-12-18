@@ -267,7 +267,12 @@ data class Role(
     val description: String? = null,
     val permissions: List<String> = emptyList(),
     val seed: Boolean = false,
+    @SerialName("assignment_count") val assignmentCount: Int = 0,
 )
+
+/** `PATCH /roles/{id}` (with `If-Match`). `permissions` replaces the set wholesale. */
+@Serializable
+data class RolePatch(val description: String? = null, val permissions: List<String>? = null)
 
 /** `GET /platform/settings`. [clientFlags] is only sent to a signed-in caller. */
 @Serializable

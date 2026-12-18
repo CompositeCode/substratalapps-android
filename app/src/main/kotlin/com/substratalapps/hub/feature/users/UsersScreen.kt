@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -47,19 +48,28 @@ import javax.inject.Inject
 @HiltViewModel
 class UsersViewModel @Inject constructor(
     private val api: SubstratalApi,
+    savedState: SavedStateHandle,
 ) : ViewModel() {
     val query = MutableStateFlow("")
     val status = MutableStateFlow<String?>(null)
 
+    /** From ROL-02's Holders link (`?role_id=`): people holding the role by explicit assignment. */
+    val roleId = MutableStateFlow<String?>(savedState["role_id"])
+
     val pager = CursorPager(viewModelScope) { cursor ->
         val q = query.value.trim().takeIf { it.length >= 3 }
-        api.listUsers(limit = 25, cursor = cursor, status = status.value, query = q)
+        api.listUsers(limit = 25, cursor = cursor, status = status.value, query = q, roleId = roleId.value)
     }
 
     init {
         pager.reload()
         @OptIn(FlowPreview::class)
         viewModelScope.launch { query.drop(1).debounce(300).collect { pager.reload() } }
+    }
+
+    fun clearRole() {
+        roleId.value = null
+        pager.reload()
     }
 
     fun setStatus(value: String?) {
@@ -75,6 +85,7 @@ fun UsersScreen(screen: ScreenContext, viewModel: UsersViewModel = hiltViewModel
     val state by viewModel.pager.state.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
     val status by viewModel.status.collectAsStateWithLifecycle()
+    val roleId by viewModel.roleId.collectAsStateWithLifecycle()
     val capabilities by screen.appViewModel.capabilities.collectAsStateWithLifecycle()
 
     ScreenScaffold(
@@ -109,6 +120,9 @@ fun UsersScreen(screen: ScreenContext, viewModel: UsersViewModel = hiltViewModel
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            roleId?.let { role ->
+                                FilterChip(selected = true, onClick = viewModel::clearRole, label = { Text("Role $role ✕") })
+                            }
                             statusFilters.forEach { s ->
                                 FilterChip(
                                     selected = status == s,

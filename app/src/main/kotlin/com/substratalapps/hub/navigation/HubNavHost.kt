@@ -21,6 +21,8 @@ import com.substratalapps.hub.feature.keys.ApiKeyDetailScreen
 import com.substratalapps.hub.feature.keys.ApiKeysScreen
 import com.substratalapps.hub.feature.keys.CreateApiKeyScreen
 import com.substratalapps.hub.feature.manage.ManageHubScreen
+import com.substratalapps.hub.feature.roles.RoleDetailScreen
+import com.substratalapps.hub.feature.roles.RolesScreen
 import com.substratalapps.hub.feature.settings.SettingsScreen
 import com.substratalapps.hub.feature.users.UserOverviewScreen
 import com.substratalapps.hub.feature.users.UserSessionsScreen
@@ -64,6 +66,8 @@ val implementedScreens: Map<String, @Composable (ScreenContext) -> Unit> = mapOf
     "AUD-01" to { AuditLogScreen(it) },
     "AUD-02" to { AuditEventScreen(it) },
     "APL-01" to { ApplicationsScreen(it) },
+    "ROL-01" to { RolesScreen(it) },
+    "ROL-02" to { RoleDetailScreen(it) },
     "KEY-01" to { ApiKeysScreen(it) },
     "KEY-02" to { CreateApiKeyScreen(it) },
     "KEY-04" to { ApiKeyDetailScreen(it) },
@@ -80,6 +84,7 @@ private const val DASHBOARD_HOST = "https://dashboard.substratalapps.com"
  */
 val screenQueryArgs: Map<String, List<String>> = mapOf(
     "AUD-01" to listOf("target_user_id", "request_id", "actor_id", "application_id"),
+    "USR-01" to listOf("role_id"),
 )
 
 /** The navigation route pattern: path params from the catalog, plus any optional query args. */
