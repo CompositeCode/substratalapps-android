@@ -44,7 +44,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
-import com.substratalapps.hub.data.CapabilitiesRepository
+import com.substratalapps.hub.data.Capabilities
 import com.substratalapps.hub.designsystem.EmptyState
 import com.substratalapps.hub.designsystem.ErrorState
 import com.substratalapps.hub.designsystem.LoadingState
@@ -81,7 +81,6 @@ data class AccessMessage(val text: String, val undo: Entitlement? = null)
 class UserAccessViewModel @Inject constructor(
     private val api: SubstratalApi,
     private val access: EntitlementSwitch,
-    private val capabilities: CapabilitiesRepository,
     savedState: SavedStateHandle,
 ) : ViewModel() {
     val userId: String = checkNotNull(savedState["userId"])
@@ -110,9 +109,8 @@ class UserAccessViewModel @Inject constructor(
     }
 
     /** Can the caller flip this app's switch? `entitlements.manage`, or owning the app. */
-    fun canManage(app: AppAccess): Boolean = capabilities.capabilities.value.let {
-        it.canManageEntitlements || app.applicationId in it.ownedAppIds
-    }
+    fun canManage(app: AppAccess, caps: Capabilities): Boolean =
+        caps.canManageEntitlements || app.applicationId in caps.ownedAppIds
 
     fun turnOff(entitlement: Entitlement, reason: String?) = change(entitlement, "disabled", reason) {
         AccessMessage("Turned off.", undo = it)
@@ -156,6 +154,7 @@ internal suspend fun <T> allPages(fetch: suspend (String?) -> com.substratalapps
 @Composable
 fun UserAccessScreen(screen: ScreenContext, viewModel: UserAccessViewModel = hiltViewModel()) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
+    val capabilities by screen.appViewModel.capabilities.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var confirming by remember { mutableStateOf<Pair<AppAccess, Entitlement>?>(null) }
 
@@ -193,7 +192,7 @@ fun UserAccessScreen(screen: ScreenContext, viewModel: UserAccessViewModel = hil
                     items(ui.apps, key = { it.applicationId }) { app ->
                         AccessRow(
                             app = app,
-                            canManage = viewModel.canManage(app),
+                            canManage = viewModel.canManage(app, capabilities),
                             onSwitch = { entitlement, on -> if (on) viewModel.turnOn(entitlement) else confirming = app to entitlement },
                             onWhy = { screen.navigate("ACX-04", "userId" to viewModel.userId, "appId" to app.applicationId) },
                         )

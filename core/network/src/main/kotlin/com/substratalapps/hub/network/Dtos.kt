@@ -171,6 +171,68 @@ data class AuditEvent(
     val timestamp: String,
 )
 
+/**
+ * A service or agent credential. [secret] is only ever present on the create and rotate responses,
+ * is shown once (KEY-03), and is never stored, logged or cached.
+ */
+@Serializable
+data class ApiKey(
+    val id: String,
+    val name: String,
+    val scope: String,
+    val permissions: List<String> = emptyList(),
+    val mode: String,
+    @SerialName("intended_use") val intendedUse: String = "service",
+    @SerialName("restrict_destructive") val restrictDestructive: Boolean = false,
+    @SerialName("expires_at") val expiresAt: String? = null,
+    @SerialName("rate_limit_per_minute") val rateLimitPerMinute: Int? = null,
+    @SerialName("secret_hint") val secretHint: String? = null,
+    @SerialName("created_by") val createdBy: Actor? = null,
+    @SerialName("last_used_at") val lastUsedAt: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("revoked_at") val revokedAt: String? = null,
+    val secret: String? = null,
+) {
+    val revoked: Boolean get() = revokedAt != null
+
+    /** Without the secret, for anything that outlives the reveal. */
+    fun withoutSecret() = copy(secret = null)
+}
+
+@Serializable
+data class ApiKeyCreate(
+    val name: String,
+    val scope: String,
+    val permissions: List<String>,
+    val mode: String,
+    @SerialName("intended_use") val intendedUse: String,
+    @SerialName("restrict_destructive") val restrictDestructive: Boolean,
+    @SerialName("expires_at") val expiresAt: String? = null,
+    @SerialName("rate_limit_per_minute") val rateLimitPerMinute: Int? = null,
+)
+
+/** `PATCH /api-keys/{id}`: only the editable fields, only when changed. */
+@Serializable
+data class ApiKeyPatch(
+    val name: String? = null,
+    val permissions: List<String>? = null,
+    @SerialName("restrict_destructive") val restrictDestructive: Boolean? = null,
+)
+
+@Serializable
+data class Permission(val key: String, val scope: String? = null, val description: String? = null)
+
+/** `POST /auth/reauthenticate`: exactly one of the factors. */
+@Serializable
+data class ReauthRequest(val code: String? = null, @SerialName("recovery_code") val recoveryCode: String? = null)
+
+@Serializable
+data class Reauthentication(
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("expires_in") val expiresIn: Long,
+    @SerialName("mfa_verified_at") val mfaVerifiedAt: String? = null,
+)
+
 @Serializable
 data class RevokeAllRequest(@SerialName("keep_current") val keepCurrent: Boolean = false)
 

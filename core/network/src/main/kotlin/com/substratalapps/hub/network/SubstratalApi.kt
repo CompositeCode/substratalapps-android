@@ -103,6 +103,38 @@ interface SubstratalApi {
     @GET("audit-events/{id}")
     suspend fun getAuditEvent(@Path("id") id: String): AuditEvent
 
+    @GET("api-keys")
+    suspend fun listApiKeys(
+        @Query("limit") limit: Int = 25,
+        @Query("cursor") cursor: String? = null,
+        @Query("include") include: String? = "total",
+        @Query("q") query: String? = null,
+        @Query("mode") mode: String? = null,
+        @Query("intended_use") intendedUse: String? = null,
+        @Query("include_inactive") includeInactive: Boolean? = null,
+    ): Page<ApiKey>
+
+    @GET("api-keys/{id}")
+    suspend fun getApiKey(@Path("id") id: String): ApiKey
+
+    @POST("api-keys")
+    suspend fun createApiKey(@Body body: ApiKeyCreate): ApiKey
+
+    @PATCH("api-keys/{id}")
+    suspend fun patchApiKey(@Path("id") id: String, @Body body: ApiKeyPatch): ApiKey
+
+    @POST("api-keys/{id}/rotate")
+    suspend fun rotateApiKey(@Path("id") id: String): ApiKey
+
+    @DELETE("api-keys/{id}")
+    suspend fun revokeApiKey(@Path("id") id: String): Response<Unit>
+
+    @GET("permissions")
+    suspend fun listPermissions(@Query("scope") scope: String, @Query("limit") limit: Int = 100): Page<Permission>
+
+    @POST("auth/reauthenticate")
+    suspend fun reauthenticate(@Body body: ReauthRequest): Reauthentication
+
     @GET("users")
     suspend fun listUsers(
         @Query("limit") limit: Int = 25,
