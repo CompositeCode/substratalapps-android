@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Updates openapi/v1/ from a freshly fetched openapi.yaml and prints a PR summary.
 
-Usage: sync_openapi.py <new-openapi.yaml> <api-commit-sha>
+Usage: sync_openapi.py <new-openapi.yaml> <source-url>
 Writes openapi/v1/openapi.yaml and SOURCE.yaml, and adds a row to openapi/CHANGELOG.md.
 If the new document serves a different API version, it stops: a new API version is a deliberate
 change (openapi/v2/, ApiVersioning.CURRENT, the docs nav), not an automatic one.
@@ -15,7 +15,7 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TARGET = ROOT / "openapi" / "v1"
-API_REPO = "CompositeCode/substratalapps.com"
+API_CHANGELOG = "https://docs.substratalapps.com/changelog/"
 
 
 def operations(spec):
@@ -33,7 +33,7 @@ def served_versions(spec):
 
 
 def main():
-    new_path, commit = pathlib.Path(sys.argv[1]), sys.argv[2]
+    new_path, source_url = pathlib.Path(sys.argv[1]), sys.argv[2]
     old = yaml.safe_load((TARGET / "openapi.yaml").read_text())
     new = yaml.safe_load(new_path.read_text())
 
@@ -49,9 +49,7 @@ def main():
     (TARGET / "SOURCE.yaml").write_text(
         f'api_version: "1"\n'
         f'spec_version: "{new["info"]["version"]}"\n'
-        f"source_repo: {API_REPO}\n"
-        f"source_path: docs/openapi.yaml\n"
-        f"source_commit: {commit}\n"
+        f"source_url: {source_url}\n"
         f'synced_at: "{datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}"\n'
     )
 
@@ -64,11 +62,11 @@ def main():
     with open(ROOT / "openapi" / "CHANGELOG.md", "a") as f:
         f.write(
             f"| {today} | 1 | {new['info']['version']} | "
-            f"[`{commit[:7]}`](https://github.com/{API_REPO}/commit/{commit}) | {note} |\n"
+            f"[changelog]({API_CHANGELOG}) | {note} |\n"
         )
 
-    print(f"Updates the pinned Platform API spec from `{old['info']['version']}` to `{new['info']['version']}` "
-          f"([{API_REPO}@{commit[:7]}](https://github.com/{API_REPO}/commit/{commit})).\n")
+    print(f"Updates the pinned Platform API spec from `{old['info']['version']}` to `{new['info']['version']}`, "
+          f"fetched from {source_url}. What changed and why: [API changelog]({API_CHANGELOG}).\n")
     for title, rows in (("Added", added), ("Removed", removed)):
         if rows:
             print(f"### {title}\n")
