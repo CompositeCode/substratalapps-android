@@ -9,6 +9,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import com.substratalapps.hub.feature.access.EntitlementScreen
+import com.substratalapps.hub.feature.access.UserAccessScreen
 import com.substratalapps.hub.feature.account.AccountScreen
 import com.substratalapps.hub.feature.apps.ApplicationsScreen
 import com.substratalapps.hub.feature.help.HelpScreen
@@ -51,6 +53,8 @@ val implementedScreens: Map<String, @Composable (ScreenContext) -> Unit> = mapOf
     "USR-01" to { UsersScreen(it) },
     "USR-03" to { UserOverviewScreen(it) },
     "USR-04" to { UserSessionsScreen(it) },
+    "ACX-01" to { UserAccessScreen(it) },
+    "ACX-03" to { EntitlementScreen(it) },
     "APL-01" to { ApplicationsScreen(it) },
 )
 

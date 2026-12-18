@@ -71,6 +71,20 @@ interface SubstratalApi {
     @DELETE("users/{id}/mfa/totp")
     suspend fun resetMfa(@Path("id") id: String): Response<Unit>
 
+    @GET("users/{id}/entitlements")
+    suspend fun listUserEntitlements(
+        @Path("id") id: String,
+        @Query("include_inactive") includeInactive: Boolean = true,
+        @Query("limit") limit: Int = 100,
+        @Query("cursor") cursor: String? = null,
+    ): Page<Entitlement>
+
+    @GET("entitlements/{id}")
+    suspend fun getEntitlementVersioned(@Path("id") id: String): Response<Entitlement>
+
+    @PATCH("entitlements/{id}")
+    suspend fun patchEntitlement(@Path("id") id: String, @Header("If-Match") etag: String, @Body body: EntitlementPatch): Response<Entitlement>
+
     @GET("users")
     suspend fun listUsers(
         @Query("limit") limit: Int = 25,

@@ -22,7 +22,7 @@ enum class BuildState(val label: String) {
  */
 object ImplementationStatus {
     val available: Set<String> = setOf(
-        "AUTH-01", "AUTH-02", "ACC-01", "SET-01", "GLB-02", "USR-01", "USR-03", "USR-04", "APL-01",
+        "AUTH-01", "AUTH-02", "ACC-01", "SET-01", "GLB-02", "USR-01", "USR-03", "USR-04", "ACX-01", "ACX-03", "APL-01",
     )
 
     val preview: Set<String> = emptySet()
