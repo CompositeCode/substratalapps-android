@@ -42,10 +42,13 @@ sealed interface SessionState {
 class SessionRepository internal constructor(
     // Lazy: the API's OkHttp client depends on this class as its SessionTokenProvider.
     private val api: Lazy<SubstratalApi>,
+    // Refreshes use their own client (ApiClientFactory.authOkHttp), never the one they're called from.
+    private val authApi: SubstratalApi,
     private val store: SessionStore,
     private val now: () -> Long,
 ) : SessionTokenProvider {
-    @Inject constructor(api: Lazy<SubstratalApi>, store: SessionStore) : this(api, store, System::currentTimeMillis)
+    @Inject constructor(api: Lazy<SubstratalApi>, @AuthApi authApi: SubstratalApi, store: SessionStore) :
+        this(api, authApi, store, System::currentTimeMillis)
 
     private val state = MutableStateFlow<SessionState>(SessionState.Restoring)
     val session: StateFlow<SessionState> = state.asStateFlow()
@@ -109,7 +112,7 @@ class SessionRepository internal constructor(
 
     /** Returns true when a new access token was adopted. */
     private suspend fun refresh(stored: StoredSession): Boolean = try {
-        adopt(apiCall { api.get().refresh(RefreshRequest(stored.refreshToken)) })
+        adopt(apiCall { authApi.refresh(RefreshRequest(stored.refreshToken)) })
         true
     } catch (e: NetworkUnavailableException) {
         false // Keep the session; the next request tries again.

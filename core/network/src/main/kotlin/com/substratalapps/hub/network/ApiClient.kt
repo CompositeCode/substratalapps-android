@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import retrofit2.HttpException
 import retrofit2.Response
@@ -33,6 +34,18 @@ object ApiClientFactory {
         .addInterceptor(AuthInterceptor(tokens))
         .addInterceptor(ApiEventsInterceptor(events))
         .authenticator(TokenRefreshAuthenticator(tokens))
+        .build()
+
+    /**
+     * The client token refreshes go through. It has its own dispatcher and no auth interceptor: a
+     * refresh started from inside [AuthInterceptor] must never wait for a slot that the requests
+     * waiting on it are holding (OkHttp allows 5 per host), or every call deadlocks.
+     */
+    fun authOkHttp(config: ApiConfig, versionMonitor: ApiVersionMonitor): OkHttpClient = OkHttpClient.Builder()
+        .dispatcher(Dispatcher())
+        .connectTimeout(Duration.ofSeconds(10))
+        .readTimeout(Duration.ofSeconds(30))
+        .addInterceptor(ApiHeadersInterceptor(config, versionMonitor))
         .build()
 
     /** [baseUrl] defaults to the configured environment; tests point it at a local server. */
