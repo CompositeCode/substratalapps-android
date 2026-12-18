@@ -5,7 +5,14 @@ import com.substratalapps.hub.network.ApiConfig
 import com.substratalapps.hub.network.ApiVersionMonitor
 import com.substratalapps.hub.network.SubstratalApi
 import dagger.Lazy
+import com.substratalapps.hub.network.apiCall
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
@@ -25,16 +32,20 @@ class SessionRepositoryTest {
     private lateinit var store: MemoryStore
     private lateinit var sessions: SessionRepository
     private var clock = 1_000_000L
+    private lateinit var api: SubstratalApi
 
     @Before
     fun setUp() {
         server = MockWebServer().apply { start() }
         store = MemoryStore(StoredSession("refresh-1", "usr_1", "ses_1"))
         lateinit var api: SubstratalApi
-        sessions = SessionRepository(Lazy { api }, store) { clock }
         val config = ApiConfig(userAgent = "test")
-        val client = ApiClientFactory.okHttp(config, sessions, ApiVersionMonitor("1"))
+        val monitor = ApiVersionMonitor("1")
+        val authApi = ApiClientFactory.api(config, ApiClientFactory.authOkHttp(config, monitor), server.url("/").toString())
+        sessions = SessionRepository(Lazy { api }, authApi, store) { clock }
+        val client = ApiClientFactory.okHttp(config, sessions, monitor)
         api = ApiClientFactory.api(config, client, server.url("/").toString())
+        this.api = api
     }
 
     @After
@@ -102,5 +113,26 @@ class SessionRepositoryTest {
         server.enqueue(session("access-2", "refresh-3"))
         assertEquals("access-2", sessions.validAccessToken())
         assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun `many requests at once on a restored session refresh once and don't deadlock`() = runTest {
+        sessions.restore()
+        server.dispatcher = object : mockwebserver3.Dispatcher() {
+            override fun dispatch(request: mockwebserver3.RecordedRequest): MockResponse =
+                if (request.target.startsWith("/auth/token/refresh")) {
+                    Thread.sleep(200) // Long enough for every other call to be waiting on it.
+                    session("access-1", "refresh-2")
+                } else {
+                    MockResponse.Builder().addHeader("Content-Type", "application/json").body("""{"id":"usr_1","status":"active"}""").build()
+                }
+        }
+        val results = withContext(Dispatchers.IO) {
+            withTimeout(10_000) {
+                coroutineScope { (1..8).map { async { apiCall { api.getUser("me") }.id } }.awaitAll() }
+            }
+        }
+        assertEquals(List(8) { "usr_1" }, results)
+        assertEquals(1, (1..server.requestCount).count { server.takeRequest().target.startsWith("/auth/token/refresh") })
     }
 }

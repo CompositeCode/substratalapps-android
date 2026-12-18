@@ -22,6 +22,11 @@ import javax.inject.Singleton
 @Retention(AnnotationRetention.BINARY)
 annotation class ApplicationScope
 
+/** The API client used only for token refresh (see ApiClientFactory.authOkHttp). */
+@Qualifier
+@Retention(AnnotationRetention.BINARY)
+annotation class AuthApi
+
 /** Wires the API client. The app module provides [ApiConfig] from its BuildConfig. */
 @Module
 @InstallIn(SingletonComponent::class)
@@ -42,6 +47,10 @@ object NetworkModule {
 
     @Provides @Singleton
     fun api(config: ApiConfig, client: OkHttpClient): SubstratalApi = ApiClientFactory.api(config, client)
+
+    @Provides @Singleton @AuthApi
+    fun authApi(config: ApiConfig, monitor: ApiVersionMonitor): SubstratalApi =
+        ApiClientFactory.api(config, ApiClientFactory.authOkHttp(config, monitor))
 }
 
 @Module
