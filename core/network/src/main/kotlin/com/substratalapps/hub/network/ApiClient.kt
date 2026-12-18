@@ -7,6 +7,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.HttpException
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import java.io.IOException
@@ -73,3 +74,24 @@ fun decodeLoginResult(json: JsonObject): LoginResult =
     } else {
         LoginResult.SignedIn(ApiJson.decodeFromJsonElement(AuthSession.serializer(), json))
     }
+
+/** A resource with the `ETag` to send back as `If-Match` (Conventions → Concurrency). */
+data class Versioned<T>(val value: T, val etag: String)
+
+/**
+ * For calls declared as `Response<T>`: returns the body and its `ETag`, or throws [ApiException]
+ * like [apiCall] does. A missing `ETag` is a contract break, so it throws too.
+ */
+suspend fun <T : Any> versioned(block: suspend () -> Response<T>): Versioned<T> {
+    val response = apiCall(block)
+    if (!response.isSuccessful) throw HttpException(response).toApiException()
+    val body = response.body() ?: throw ApiException(response.code(), "empty_body", "The response had no body.")
+    val etag = response.headers()["ETag"] ?: throw ApiException(response.code(), "missing_etag", "The response had no ETag.")
+    return Versioned(body, etag)
+}
+
+/** For `Response<Unit>` calls that answer 202/204 with no body. */
+suspend fun noContent(block: suspend () -> Response<Unit>) {
+    val response = apiCall(block)
+    if (!response.isSuccessful) throw HttpException(response).toApiException()
+}

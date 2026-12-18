@@ -14,6 +14,8 @@ import com.substratalapps.hub.feature.apps.ApplicationsScreen
 import com.substratalapps.hub.feature.help.HelpScreen
 import com.substratalapps.hub.feature.manage.ManageHubScreen
 import com.substratalapps.hub.feature.settings.SettingsScreen
+import com.substratalapps.hub.feature.users.UserOverviewScreen
+import com.substratalapps.hub.feature.users.UserSessionsScreen
 import com.substratalapps.hub.feature.users.UsersScreen
 import com.substratalapps.hub.model.ScreenCatalog
 import com.substratalapps.hub.model.ScreenSpec
@@ -47,6 +49,8 @@ val implementedScreens: Map<String, @Composable (ScreenContext) -> Unit> = mapOf
     "SET-01" to { SettingsScreen(it) },
     "GLB-02" to { ManageHubScreen(it) },
     "USR-01" to { UsersScreen(it) },
+    "USR-03" to { UserOverviewScreen(it) },
+    "USR-04" to { UserSessionsScreen(it) },
     "APL-01" to { ApplicationsScreen(it) },
 )
 
