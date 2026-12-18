@@ -1,5 +1,6 @@
 package com.substratalapps.hub.network
 
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -18,12 +19,13 @@ class ApiClientTest {
     private lateinit var server: MockWebServer
     private val config = ApiConfig(userAgent = "Substratal-Android/test (JVM)")
     private val monitor = ApiVersionMonitor(config.apiVersion)
+    private val events = ApiEvents()
     private var accessToken: String? = "old"
     private var refreshes = 0
 
     private val tokens = object : SessionTokenProvider {
-        override fun accessToken() = accessToken
-        override fun refreshBlocking(failedAccessToken: String): String? {
+        override fun validAccessToken() = accessToken
+        override fun refreshBlocking(failedAccessToken: String?): String? {
             refreshes++
             accessToken = "new"
             return accessToken
@@ -36,7 +38,7 @@ class ApiClientTest {
     fun setUp() {
         server = MockWebServer()
         server.start()
-        val client = ApiClientFactory.okHttp(config, tokens, monitor)
+        val client = ApiClientFactory.okHttp(config, tokens, monitor, events)
         api = Retrofit.Builder()
             .baseUrl(server.url("/"))
             .client(client)
@@ -105,5 +107,16 @@ class ApiClientTest {
         api.health()
         assertTrue(monitor.status.value.isDeprecated)
         assertEquals("Wed, 01 Jul 2027 00:00:00 GMT", monitor.status.value.sunset)
+    }
+
+    @Test
+    fun `a 403 is reported so capabilities can refresh`() = runTest {
+        val seen = mutableListOf<ApiEvent>()
+        backgroundScope.launch(kotlinx.coroutines.test.UnconfinedTestDispatcher(testScheduler)) {
+            events.flow.collect { seen += it }
+        }
+        server.enqueue(json("""{"error":{"code":"forbidden","message":"no"}}""", 403))
+        runCatching { apiCall { api.getUser() } }
+        assertEquals(listOf(ApiEvent.FORBIDDEN), seen)
     }
 }

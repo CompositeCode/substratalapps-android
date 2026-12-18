@@ -24,16 +24,19 @@ object ApiClientFactory {
         config: ApiConfig,
         tokens: SessionTokenProvider,
         versionMonitor: ApiVersionMonitor,
+        events: ApiEvents = ApiEvents(),
     ): OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(Duration.ofSeconds(10))
         .readTimeout(Duration.ofSeconds(30))
         .addInterceptor(ApiHeadersInterceptor(config, versionMonitor))
         .addInterceptor(AuthInterceptor(tokens))
+        .addInterceptor(ApiEventsInterceptor(events))
         .authenticator(TokenRefreshAuthenticator(tokens))
         .build()
 
-    fun api(config: ApiConfig, client: OkHttpClient): SubstratalApi = Retrofit.Builder()
-        .baseUrl(config.environment.baseUrl)
+    /** [baseUrl] defaults to the configured environment; tests point it at a local server. */
+    fun api(config: ApiConfig, client: OkHttpClient, baseUrl: String = config.environment.baseUrl): SubstratalApi = Retrofit.Builder()
+        .baseUrl(baseUrl)
         .client(client)
         .addConverterFactory(ApiJson.asConverterFactory("application/json; charset=utf-8".toMediaType()))
         .build()

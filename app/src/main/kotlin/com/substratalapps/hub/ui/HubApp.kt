@@ -27,7 +27,7 @@ fun HubApp(viewModel: AppViewModel) {
     ) {
         when (val s = session) {
             SessionState.Restoring -> LoadingState()
-            SessionState.SignedOut -> SignInScreen()
+            is SessionState.SignedOut -> SignInScreen(endedBy = s.endedBy)
             is SessionState.MfaRequired -> MfaScreen(s.challenge)
             is SessionState.SignedIn -> HubShell(viewModel)
         }

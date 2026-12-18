@@ -1,15 +1,21 @@
 package com.substratalapps.hub.data
 
-import com.substratalapps.hub.network.ApiException
+import com.substratalapps.hub.network.ApiEvent
+import com.substratalapps.hub.network.ApiEvents
 import com.substratalapps.hub.network.SubstratalApi
 import com.substratalapps.hub.network.User
 import com.substratalapps.hub.network.apiCall
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -47,9 +53,24 @@ data class Capabilities(
 }
 
 @Singleton
-class CapabilitiesRepository @Inject constructor(private val api: SubstratalApi) {
+class CapabilitiesRepository @Inject constructor(
+    private val api: SubstratalApi,
+    events: ApiEvents,
+    @ApplicationScope scope: CoroutineScope,
+) {
     private val state = MutableStateFlow(Capabilities())
     val capabilities: StateFlow<Capabilities> = state.asStateFlow()
+
+    init {
+        // A 403 anywhere means rights may have changed: refetch, at most once per burst of 403s.
+        // Only while signed in (loaded), so sign-in screens don't trigger it.
+        scope.launch {
+            @OptIn(FlowPreview::class)
+            events.flow.filter { it == ApiEvent.FORBIDDEN && state.value.loaded }.debounce(FORBIDDEN_DEBOUNCE_MS).collect {
+                runCatching { refresh() }
+            }
+        }
+    }
 
     /** Suspends until capabilities for the current session are known. */
     suspend fun awaitLoaded(): Capabilities = capabilities.first { it.loaded }
@@ -88,8 +109,7 @@ class CapabilitiesRepository @Inject constructor(private val api: SubstratalApi)
         state.value = Capabilities()
     }
 
-    /** Refreshes after a 403 without surfacing errors. */
-    suspend fun onForbidden(e: ApiException) {
-        if (e.isForbidden) runCatching { refresh() }
+    private companion object {
+        const val FORBIDDEN_DEBOUNCE_MS = 2_000L
     }
 }
