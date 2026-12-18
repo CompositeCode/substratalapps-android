@@ -25,7 +25,7 @@ object ImplementationStatus {
         "AUTH-01", "AUTH-02", "ACC-01", "SET-01", "GLB-02", "USR-01", "APL-01",
     )
 
-    val preview: Set<String> = setOf("OPS-01")
+    val preview: Set<String> = emptySet()
 
     fun of(id: String): BuildState = when (id) {
         in available -> BuildState.AVAILABLE

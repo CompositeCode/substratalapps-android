@@ -156,7 +156,7 @@ private fun FullTreeDrawer(
 private fun compactParentOf(screen: ScreenSpec?): String? {
     val route = screen?.route ?: return null
     return when {
-        screen.section in setOf(Section.OPERATIONS, Section.ADMINISTRATION, Section.DEVELOPER) -> "GLB-02"
+        screen.section in setOf(Section.ADMINISTRATION, Section.DEVELOPER) -> "GLB-02"
         listOf("/account", "/settings", "/billing").any(route::startsWith) -> "ACC-01"
         route.startsWith("/inbox") -> "NTF-01"
         route.startsWith("/orgs") -> "ORG-01"

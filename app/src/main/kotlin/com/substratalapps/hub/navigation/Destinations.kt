@@ -5,30 +5,20 @@ import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.AdminPanelSettings
 import androidx.compose.material.icons.filled.Apps
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.CreditCard
-import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Dns
-import androidx.compose.material.icons.filled.Extension
 import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Inbox
 import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.NotificationAdd
-import androidx.compose.material.icons.filled.NotificationsActive
-import androidx.compose.material.icons.filled.Paid
-import androidx.compose.material.icons.filled.QueryStats
-import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.automirrored.filled.ShowChart
 import androidx.compose.material.icons.filled.Timeline
 import androidx.compose.material.icons.filled.ToggleOn
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Webhook
 import androidx.compose.material.icons.filled.Widgets
-import androidx.compose.material.icons.filled.WorkHistory
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.substratalapps.hub.data.Capabilities
 import com.substratalapps.hub.model.ScreenCatalog
@@ -55,11 +45,11 @@ object Destinations {
         NavItem("APP-01", "Home", Icons.Filled.Apps),
         NavItem("NTF-01", "Inbox", Icons.Filled.Inbox),
         NavItem("ORG-01", "Orgs", Icons.Filled.Groups),
-        NavItem("GLB-02", "Manage", Icons.Filled.Tune) { it.canViewOperations || it.showsAdministration || it.showsDeveloper },
+        NavItem("GLB-02", "Manage", Icons.Filled.Tune) { it.showsAdministration || it.showsDeveloper },
         NavItem("ACC-01", "Account", Icons.Filled.AccountCircle),
     )
 
-    /** Expanded layouts: the full tree in a permanent drawer. Operations is this app's addition. */
+    /** Expanded layouts: the full tree in a permanent drawer. */
     val tree: List<NavSection> = listOf(
         NavSection(
             "Personal",
@@ -70,21 +60,6 @@ object Destinations {
                 NavItem("ACC-01", "Account", Icons.Filled.AccountCircle),
                 NavItem("BIL-01", "Plan & Billing", Icons.Filled.CreditCard),
                 NavItem("SET-01", "Settings", Icons.Filled.Settings),
-            ),
-        ),
-        NavSection(
-            "Operations",
-            listOf(
-                NavItem("OPS-01", "Overview", Icons.Filled.Dashboard, Capabilities::canViewOperations),
-                NavItem("OPS-02", "Traffic & latency", Icons.AutoMirrored.Filled.ShowChart, Capabilities::canViewOperations),
-                NavItem("OPS-03", "Errors", Icons.Filled.BugReport, Capabilities::canViewOperations),
-                NavItem("OPS-04", "Usage", Icons.Filled.QueryStats, Capabilities::canViewOperations),
-                NavItem("OPS-05", "Jobs & delivery", Icons.Filled.WorkHistory, Capabilities::canViewOperations),
-                NavItem("OPS-06", "Alerts", Icons.Filled.NotificationsActive, Capabilities::canViewOperations),
-                NavItem("OPS-07", "Security events", Icons.Filled.Security, Capabilities::canViewOperations),
-                NavItem("OPS-08", "Configuration", Icons.Filled.Bolt, Capabilities::canViewOperations),
-                NavItem("OPS-09", "Integrations", Icons.Filled.Extension, Capabilities::canViewOperations),
-                NavItem("OPS-10", "Cost", Icons.Filled.Paid, Capabilities::canViewOperations),
             ),
         ),
         NavSection(

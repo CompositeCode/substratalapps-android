@@ -36,6 +36,8 @@ These were tracked as `[api-gaps]` issues in `CompositeCode/substratalapps.com` 
 
 `docs/PLAN-api-gaps.md` is superseded by those issues.
 
+Resolved 2026-12-18: Android no longer has an Operations section. It follows the specs, which make the Console web-only.
+
 ## Outstanding
 
 | # | Item | Blocks | Owner |
@@ -47,6 +49,4 @@ These were tracked as `[api-gaps]` issues in `CompositeCode/substratalapps.com` 
 | 5 | Register `app_hub` and Substratal's own applications | Push, Home | API issue #25 |
 | 6 | SES out of the sandbox | Invitations and resets reaching real people | API issue #22 |
 | 7 | Stripe set up | Plan & Billing screens | API issue #23 |
-| 8 | Operations endpoints and permissions | Live operations data (if Android keeps it; see 9) | API issues #43–#48 |
-| 9 | **Operations on Android conflicts with the spec.** The specs (v1.8.0, PRODUCT-SPEC §2a, OPEN-QUESTIONS #27) now define web-only Console screens `OPS-01..07`, `SEC-01`, `CFG-01/02`, `RPT-01`, `INT-01`, which native apps skip. This app's own `OPS-01..10` preview reuses those IDs for different screens. Decide: drop the Android Operations section (matches the spec), or propose native adoption in the specs | Ops section, help links | You |
-| 10 | The production superadmin's credentials, to test against production | End-to-end checks in production | You |
+| 8 | The production superadmin's credentials, to test against production | End-to-end checks in production | You |
