@@ -12,7 +12,7 @@ What was checked before building the Android app, and what's still outstanding.
 | | `Substratal-Version: 1`, no token | `401 unauthenticated`; response echoes `substratal-version: 1` |
 | | `GET /v1/health` | `404`. URL versioning is gone |
 | Sign-in from the app | Android emulator → production `POST /auth/login` with wrong credentials | `401 invalid_credentials`, shown as the right copy |
-| API contract | `openapi.yaml` 1.0.0-draft.9, 124 operations, pinned in `openapi/v1/` | Every API call in the screen catalog exists in it (`scripts/check_api_coverage.py`); 123 of 124 operations are used. The one not used is `POST /auth/oauth/token`, which launched apps call, not the Hub |
+| API contract | `openapi.yaml` 1.0.0-draft.36, 157 operations, pinned in `openapi/v1/` | Every API call in the screen catalog exists in it (`scripts/check_api_coverage.py`); 154 of 157 operations are used by screens |
 | Local API | `make up && make migrate && make seed && make run && make quickstart` in the API repo | All quickstart steps passed. The app signed in as the local superadmin and loaded Users and Applications |
 | Design package | Theme (`SubstratalThemes.kt`, 10 schemes), brand assets, `status-semantics.json`, 75 screen specs | All reused as-is |
 | JDK | 21 (Microsoft and Corretto installed) | OK. The build uses a Gradle toolchain of 21 |
