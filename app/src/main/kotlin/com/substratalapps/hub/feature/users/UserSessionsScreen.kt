@@ -11,7 +11,6 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -83,6 +82,7 @@ fun UserSessionsScreen(screen: ScreenContext, viewModel: UserSessionsViewModel =
 
     ScreenScaffold(
         screen,
+        snackbarHostState = snackbar,
         floatingActionButton = {
             if (capabilities.canManageUsers && state.items.isNotEmpty()) {
                 ExtendedFloatingActionButton(
@@ -123,7 +123,6 @@ fun UserSessionsScreen(screen: ScreenContext, viewModel: UserSessionsViewModel =
                     HorizontalDivider()
                 }
             }
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(padding))
         }
     }
 

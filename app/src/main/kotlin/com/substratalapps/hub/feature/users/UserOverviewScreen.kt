@@ -20,7 +20,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -155,7 +154,7 @@ internal fun UserTabs(screen: ScreenContext, userId: String, selected: String) {
         userTabs.filter { (id, _) -> capabilities.screenEnabled(id) }.forEach { (id, label) ->
             FilterChip(
                 selected = id == selected,
-                onClick = { if (id != selected) screen.navigate(id, "userId" to userId) },
+                onClick = { if (id != selected) screen.navigate(id, "userId" to userId, "target_user_id" to userId) },
                 label = { Text(label) },
             )
         }
@@ -177,6 +176,7 @@ fun UserOverviewScreen(screen: ScreenContext, viewModel: UserOverviewViewModel =
 
     ScreenScaffold(
         screen,
+        snackbarHostState = snackbar,
         title = name,
         actions = {
             if (canManage && user != null) {
@@ -249,7 +249,6 @@ fun UserOverviewScreen(screen: ScreenContext, viewModel: UserOverviewViewModel =
                     }
                 }
             }
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
     }
 

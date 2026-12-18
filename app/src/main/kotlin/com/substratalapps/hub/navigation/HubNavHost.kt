@@ -1,5 +1,6 @@
 package com.substratalapps.hub.navigation
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavBackStackEntry
@@ -12,6 +13,8 @@ import androidx.navigation.navDeepLink
 import com.substratalapps.hub.feature.access.EntitlementScreen
 import com.substratalapps.hub.feature.access.UserAccessScreen
 import com.substratalapps.hub.feature.account.AccountScreen
+import com.substratalapps.hub.feature.audit.AuditEventScreen
+import com.substratalapps.hub.feature.audit.AuditLogScreen
 import com.substratalapps.hub.feature.apps.ApplicationsScreen
 import com.substratalapps.hub.feature.help.HelpScreen
 import com.substratalapps.hub.feature.manage.ManageHubScreen
@@ -55,12 +58,28 @@ val implementedScreens: Map<String, @Composable (ScreenContext) -> Unit> = mapOf
     "USR-04" to { UserSessionsScreen(it) },
     "ACX-01" to { UserAccessScreen(it) },
     "ACX-03" to { EntitlementScreen(it) },
+    "AUD-01" to { AuditLogScreen(it) },
+    "AUD-02" to { AuditEventScreen(it) },
     "APL-01" to { ApplicationsScreen(it) },
 )
 
 val screensOutsideShell = setOf("AUTH-01", "AUTH-02")
 
 private const val DASHBOARD_HOST = "https://dashboard.substratalapps.com"
+
+/**
+ * Optional query arguments a screen accepts, encoded in its link as the spec asks ("filters encoded
+ * in URL/state for sharing"), e.g. `/admin/audit?target_user_id=usr_1`.
+ */
+val screenQueryArgs: Map<String, List<String>> = mapOf(
+    "AUD-01" to listOf("target_user_id", "request_id", "actor_id", "application_id"),
+)
+
+/** The navigation route pattern: path params from the catalog, plus any optional query args. */
+private fun routePattern(spec: ScreenSpec): String {
+    val query = screenQueryArgs[spec.id].orEmpty()
+    return if (query.isEmpty()) spec.navRoute else spec.navRoute + query.joinToString("&", prefix = "?") { "$it={$it}" }
+}
 
 @Composable
 fun HubNavHost(
@@ -71,13 +90,17 @@ fun HubNavHost(
 ) {
     NavHost(navController, startDestination = ScreenCatalog.byId("APP-01").navRoute, modifier = modifier) {
         ScreenCatalog.all.forEach { spec ->
+            val pattern = routePattern(spec)
             composable(
-                route = spec.navRoute,
-                arguments = spec.pathParameters.map { navArgument(it) { type = NavType.StringType } },
+                route = pattern,
+                arguments = spec.pathParameters.map { navArgument(it) { type = NavType.StringType } } +
+                    screenQueryArgs[spec.id].orEmpty().map {
+                        navArgument(it) { type = NavType.StringType; nullable = true; defaultValue = null }
+                    },
                 deepLinks = if (spec.isOverlay) emptyList() else listOf(
                     // substratal://admin/users/usr_123 ; the root route is substratal://home
-                    navDeepLink { uriPattern = "substratal://${spec.navRoute}" },
-                    navDeepLink { uriPattern = "$DASHBOARD_HOST${if (spec.route == "/") "/" else "/" + spec.navRoute}" },
+                    navDeepLink { uriPattern = "substratal://$pattern" },
+                    navDeepLink { uriPattern = "$DASHBOARD_HOST${if (spec.route == "/") "/" else "/$pattern"}" },
                 ),
             ) { entry ->
                 val context = ScreenContext(spec, entry, navController, appViewModel, spec.id in rootScreenIds)
@@ -94,11 +117,17 @@ fun HubNavHost(
     }
 }
 
-/** Fills `{param}` placeholders and navigates. */
+/** Fills `{param}` placeholders, adds any query args the screen accepts, and navigates. */
 fun NavHostController.navigateToScreen(spec: ScreenSpec, vararg args: Pair<String, String>) {
     var route = spec.navRoute
-    args.forEach { (k, v) -> route = route.replace("{$k}", v) }
-    navigate(route)
+    val query = mutableListOf<String>()
+    args.forEach { (k, v) ->
+        when (k) {
+            in spec.pathParameters -> route = route.replace("{$k}", Uri.encode(v))
+            in screenQueryArgs[spec.id].orEmpty() -> query += "$k=${Uri.encode(v)}"
+        }
+    }
+    navigate(if (query.isEmpty()) route else route + query.joinToString("&", prefix = "?"))
 }
 
 /** Switches top-level destination, keeping each destination's back stack (Material guidance). */

@@ -50,7 +50,7 @@ fun HubShell(appViewModel: AppViewModel) {
     val capabilities by appViewModel.capabilities.collectAsStateWithLifecycle()
     val apiVersion by appViewModel.apiVersion.collectAsStateWithLifecycle()
     val backStack by navController.currentBackStackEntryAsState()
-    val currentRoutes = backStack?.destination?.hierarchy?.mapNotNull { it.route }?.toSet().orEmpty()
+    val currentRoutes = backStack?.destination?.hierarchy?.mapNotNull { it.route?.substringBefore("?") }?.toSet().orEmpty()
     val expanded = LocalConfiguration.current.screenWidthDp >= EXPANDED_WIDTH_DP
     val pendingDeepLink by appViewModel.pendingDeepLink.collectAsStateWithLifecycle()
 

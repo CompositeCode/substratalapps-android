@@ -11,9 +11,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 
-/** ACX-03's confirm: "Turn off {app} for {name}?" with an optional reason for the audit log. */
+/**
+ * ACX-03's confirm: "Turn off {app} for {name}?" with a reason for the audit log. The API requires
+ * one (`422 disabled_reason_required`), although SCREEN-SPECS calls it optional.
+ */
 @Composable
-fun TurnOffDialog(appName: String, personName: String, onConfirm: (String?) -> Unit, onDismiss: () -> Unit) {
+fun TurnOffDialog(appName: String, personName: String, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     var reason by rememberSaveable { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -24,12 +27,12 @@ fun TurnOffDialog(appName: String, personName: String, onConfirm: (String?) -> U
                 OutlinedTextField(
                     value = reason,
                     onValueChange = { reason = it.take(255) },
-                    label = { Text("Reason (optional, for the audit log)") },
+                    label = { Text("Reason (for the audit log)") },
                     singleLine = true,
                 )
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirm(reason.trim().ifBlank { null }) }) { Text("Turn off") } },
+        confirmButton = { TextButton(onClick = { onConfirm(reason.trim()) }, enabled = reason.isNotBlank()) { Text("Turn off") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
     )
 }

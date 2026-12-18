@@ -85,6 +85,24 @@ interface SubstratalApi {
     @PATCH("entitlements/{id}")
     suspend fun patchEntitlement(@Path("id") id: String, @Header("If-Match") etag: String, @Body body: EntitlementPatch): Response<Entitlement>
 
+    /** A `Response`, for the `Audit-Hot-Window-Start` header (events before it are archived). */
+    @GET("audit-events")
+    suspend fun listAuditEvents(
+        @Query("limit") limit: Int = 25,
+        @Query("cursor") cursor: String? = null,
+        @Query("include") include: String? = "total",
+        @Query("since") since: String? = null,
+        @Query("actor_type") actorType: String? = null,
+        @Query("actor_id") actorId: String? = null,
+        @Query("action") action: String? = null,
+        @Query("target_user_id") targetUserId: String? = null,
+        @Query("application_id") applicationId: String? = null,
+        @Query("request_id") requestId: String? = null,
+    ): Response<Page<AuditEvent>>
+
+    @GET("audit-events/{id}")
+    suspend fun getAuditEvent(@Path("id") id: String): AuditEvent
+
     @GET("users")
     suspend fun listUsers(
         @Query("limit") limit: Int = 25,
