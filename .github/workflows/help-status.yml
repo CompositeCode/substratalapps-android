@@ -23,20 +23,31 @@ env:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      HAS_TOKEN: ${{ secrets.SPECS_DOCS_TOKEN != '' }}
     steps:
+      - name: Skip without SPECS_DOCS_TOKEN
+        if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::SPECS_DOCS_TOKEN isn't set, so the help center's Android status wasn't updated. See the comment at the top of help-status.yml."
+
       - uses: actions/checkout@v7
+        if: env.HAS_TOKEN == 'true'
 
       - uses: actions/setup-java@v6
+        if: env.HAS_TOKEN == 'true'
         with:
           distribution: temurin
           java-version: "21"
 
       - uses: gradle/actions/setup-gradle@v6
+        if: env.HAS_TOKEN == 'true'
 
       - name: Export build status
+        if: env.HAS_TOKEN == 'true'
         run: make help-status
 
       - name: Open or update the help center pull request
+        if: env.HAS_TOKEN == 'true'
         env:
           GH_TOKEN: ${{ secrets.SPECS_DOCS_TOKEN }}
         run: |
@@ -62,6 +73,7 @@ jobs:
           fi
 
       - name: Tell the help center to rebuild
+        if: env.HAS_TOKEN == 'true'
         env:
           GH_TOKEN: ${{ secrets.SPECS_DOCS_TOKEN }}
         run: |
