@@ -7,6 +7,7 @@ import com.substratalapps.hub.network.ApiEvents
 import com.substratalapps.hub.network.SubstratalApi
 import com.substratalapps.hub.network.User
 import com.substratalapps.hub.network.apiCall
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.async
@@ -110,6 +111,10 @@ class CapabilitiesRepository @Inject constructor(
     suspend fun refresh() {
         try {
             load()
+        } catch (e: CancellationException) {
+            // Not a result: whoever started it went away (e.g. the activity was replaced). Marking
+            // it loaded here would publish empty rights as if they were real.
+            throw e
         } catch (e: Exception) {
             // Keep whatever we had, but mark it loaded so screens don't wait forever.
             state.value = state.value.copy(loaded = true)

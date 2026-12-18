@@ -8,6 +8,7 @@ import com.substratalapps.hub.network.LogoutRequest
 import com.substratalapps.hub.network.MfaChallenge
 import com.substratalapps.hub.network.MfaVerifyRequest
 import com.substratalapps.hub.network.NetworkUnavailableException
+import com.substratalapps.hub.network.ReauthRequest
 import com.substratalapps.hub.network.RefreshRequest
 import com.substratalapps.hub.network.SessionTokenProvider
 import com.substratalapps.hub.network.SubstratalApi
@@ -89,6 +90,17 @@ class SessionRepository internal constructor(
         val challenge = (state.value as? SessionState.MfaRequired)?.challenge
             ?: error("No MFA challenge in progress")
         adopt(apiCall { api.get().verifyMfa(MfaVerifyRequest(challenge.mfaToken, code = code, recoveryCode = recoveryCode)) })
+    }
+
+    /**
+     * Step-up (`POST /auth/reauthenticate`): proves a second factor again so operations marked
+     * step-up work for the next 10 minutes. The API returns a new access token for the same session;
+     * the refresh token is unchanged.
+     */
+    suspend fun reauthenticate(code: String?, recoveryCode: String?) {
+        val result = apiCall { api.get().reauthenticate(ReauthRequest(code = code, recoveryCode = recoveryCode)) }
+        accessToken = result.accessToken
+        accessExpiresAt = now() + result.expiresIn * 1000
     }
 
     fun cancelMfa() {

@@ -17,6 +17,9 @@ import com.substratalapps.hub.feature.audit.AuditEventScreen
 import com.substratalapps.hub.feature.audit.AuditLogScreen
 import com.substratalapps.hub.feature.apps.ApplicationsScreen
 import com.substratalapps.hub.feature.help.HelpScreen
+import com.substratalapps.hub.feature.keys.ApiKeyDetailScreen
+import com.substratalapps.hub.feature.keys.ApiKeysScreen
+import com.substratalapps.hub.feature.keys.CreateApiKeyScreen
 import com.substratalapps.hub.feature.manage.ManageHubScreen
 import com.substratalapps.hub.feature.settings.SettingsScreen
 import com.substratalapps.hub.feature.users.UserOverviewScreen
@@ -61,9 +64,13 @@ val implementedScreens: Map<String, @Composable (ScreenContext) -> Unit> = mapOf
     "AUD-01" to { AuditLogScreen(it) },
     "AUD-02" to { AuditEventScreen(it) },
     "APL-01" to { ApplicationsScreen(it) },
+    "KEY-01" to { ApiKeysScreen(it) },
+    "KEY-02" to { CreateApiKeyScreen(it) },
+    "KEY-04" to { ApiKeyDetailScreen(it) },
 )
 
-val screensOutsideShell = setOf("AUTH-01", "AUTH-02")
+/** Built screens that aren't destinations: sign-in renders outside the shell, KEY-03 is a modal (SecretRevealDialog). */
+val screensOutsideShell = setOf("AUTH-01", "AUTH-02", "KEY-03")
 
 private const val DASHBOARD_HOST = "https://dashboard.substratalapps.com"
 
