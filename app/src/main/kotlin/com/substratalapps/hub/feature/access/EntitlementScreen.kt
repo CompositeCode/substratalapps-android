@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -92,7 +91,7 @@ fun EntitlementScreen(screen: ScreenContext, viewModel: EntitlementViewModel = h
     var reason by rememberSaveable { mutableStateOf("") }
     LaunchedEffect(Unit) { viewModel.snackbar.collect { snackbar.showSnackbar(it) } }
 
-    ScreenScaffold(screen, title = "Access") { padding ->
+    ScreenScaffold(screen, title = "Access", snackbarHostState = snackbar) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             val entitlement = ui.entitlement
             when {
@@ -123,10 +122,10 @@ fun EntitlementScreen(screen: ScreenContext, viewModel: EntitlementViewModel = h
                             OutlinedTextField(
                                 value = reason,
                                 onValueChange = { reason = it.take(255) },
-                                label = { Text("Reason (optional, for the audit log)") },
+                                label = { Text("Reason (for the audit log)") },
                                 modifier = Modifier.fillMaxWidth(),
                             )
-                            Button(onClick = { viewModel.set("disabled", reason.trim().ifBlank { null }) }, enabled = !ui.busy) { Text("Turn off") }
+                            Button(onClick = { viewModel.set("disabled", reason.trim()) }, enabled = !ui.busy && reason.isNotBlank()) { Text("Turn off") }
                         }
                         "disabled" -> Button(onClick = { viewModel.set("active", null) }, enabled = !ui.busy) { Text("Turn on") }
                         else -> Text("This access has ${entitlement.status}, so it can't be switched. Grant access again instead.")
@@ -136,7 +135,6 @@ fun EntitlementScreen(screen: ScreenContext, viewModel: EntitlementViewModel = h
                     }
                 }
             }
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
     }
 }

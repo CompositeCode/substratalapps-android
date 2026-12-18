@@ -19,7 +19,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Switch
@@ -173,6 +172,7 @@ fun UserAccessScreen(screen: ScreenContext, viewModel: UserAccessViewModel = hil
 
     ScreenScaffold(
         screen,
+        snackbarHostState = snackbar,
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = { screen.navigate("ACX-02", "userId" to viewModel.userId) },
@@ -201,7 +201,6 @@ fun UserAccessScreen(screen: ScreenContext, viewModel: UserAccessViewModel = hil
                     }
                 }
             }
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
         }
     }
 

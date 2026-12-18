@@ -60,6 +60,9 @@ sealed interface LoginResult {
 data class PageInfo(
     @SerialName("next_cursor") val nextCursor: String? = null,
     @SerialName("has_more") val hasMore: Boolean = false,
+    /** With `include=total`: rows matching the filters, counted up to 10,000 ([totalCapped] past that). */
+    val total: Int? = null,
+    @SerialName("total_capped") val totalCapped: Boolean = false,
 )
 
 @Serializable
@@ -142,6 +145,30 @@ data class GrantedVia(
 data class EntitlementPatch(
     val status: String,
     @SerialName("disabled_reason") val disabledReason: String? = null,
+)
+
+/** Who did something: a person, an API key, or the platform itself. */
+@Serializable
+data class Actor(val type: String, val id: String)
+
+@Serializable
+data class AuditTarget(val type: String, val id: String)
+
+/** One change to state, with snapshots of the target before and after (Audit Log). */
+@Serializable
+data class AuditEvent(
+    val id: String,
+    val action: String,
+    val actor: Actor? = null,
+    val target: AuditTarget? = null,
+    @SerialName("target_user_id") val targetUserId: String? = null,
+    @SerialName("application_id") val applicationId: String? = null,
+    @SerialName("organization_id") val organizationId: String? = null,
+    @SerialName("tenant_id") val tenantId: String? = null,
+    val before: JsonObject? = null,
+    val after: JsonObject? = null,
+    @SerialName("request_id") val requestId: String? = null,
+    val timestamp: String,
 )
 
 @Serializable
