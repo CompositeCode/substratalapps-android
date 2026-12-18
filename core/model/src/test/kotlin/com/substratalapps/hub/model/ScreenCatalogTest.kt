@@ -7,10 +7,12 @@ import org.junit.Test
 
 class ScreenCatalogTest {
     @Test
-    fun `has the 75 design-package screens plus 10 proposed Operations screens`() {
-        assertEquals(85, ScreenCatalog.all.size)
-        assertEquals(75, ScreenCatalog.all.count { it.phase != Phase.PROPOSED })
-        assertEquals(10, ScreenCatalog.inSection(Section.OPERATIONS).size)
+    fun `catalog is the design package's native screens plus this app's proposed ones`() {
+        assertEquals(ScreenCatalog.specScreens.size + ProposedScreens.all.size, ScreenCatalog.all.size)
+        assertTrue(ScreenCatalog.specScreens.none { it.phase == Phase.PROPOSED })
+        assertTrue(ProposedScreens.all.all { it.phase == Phase.PROPOSED })
+        // Web-only Console screens (domain C) are never in a native app's catalog.
+        assertTrue(ScreenCatalog.all.none { it.domain == "C" })
     }
 
     @Test

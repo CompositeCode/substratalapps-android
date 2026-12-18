@@ -50,7 +50,7 @@ data class ScreenSpec(
     val who: String,
     val operations: List<Op>,
     /** GitHub issue references in CompositeCode/substratalapps.com that block this screen. */
-    val apiGaps: List<String>,
+    val apiGaps: List<String> = emptyList(),
 ) {
     /** True for screens without a URL of their own: modals and overlays such as KEY-03 or GLB-01. */
     val isOverlay: Boolean get() = route.startsWith("(")
@@ -81,5 +81,5 @@ object ApiVersioning {
     const val CURRENT = "1"
 
     /** `openapi.yaml` `info.version` the app and its docs were last synced with (see openapi/VERSION). */
-    const val SPEC_VERSION = "1.0.0-draft.9"
+    const val SPEC_VERSION = "1.0.0-draft.36"
 }
