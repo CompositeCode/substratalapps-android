@@ -32,6 +32,9 @@ interface SubstratalApi {
     @POST("auth/logout")
     suspend fun logout(@Body body: LogoutRequest)
 
+    @GET("platform/settings")
+    suspend fun platformSettings(): PlatformSettings
+
     @GET("users/{id}")
     suspend fun getUser(@Path("id") id: String = "me"): User
 

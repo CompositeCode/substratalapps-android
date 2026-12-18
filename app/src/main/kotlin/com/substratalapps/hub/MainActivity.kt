@@ -25,6 +25,11 @@ class MainActivity : ComponentActivity() {
         setContent { HubApp(appViewModel) }
     }
 
+    override fun onStart() {
+        super.onStart()
+        appViewModel.onForeground()
+    }
+
     /** singleTask: links that arrive while the app is open (substratal://…, App Links) come here. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

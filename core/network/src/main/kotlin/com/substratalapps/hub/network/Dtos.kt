@@ -108,6 +108,18 @@ data class Role(
     val seed: Boolean = false,
 )
 
+/** `GET /platform/settings`. [clientFlags] is only sent to a signed-in caller. */
+@Serializable
+data class PlatformSettings(
+    @SerialName("signup_open") val signupOpen: Boolean = true,
+    val announcement: Announcement? = null,
+    @SerialName("client_flags") val clientFlags: Map<String, Boolean>? = null,
+)
+
+/** A platform-wide banner (GLB-03). [level] is `info`, `warning` or `critical`. */
+@Serializable
+data class Announcement(val text: String, val level: String = "info")
+
 /** The standard error envelope: `{"error":{"code","message","details"}}`. */
 @Serializable
 data class ErrorEnvelope(val error: ErrorBody)

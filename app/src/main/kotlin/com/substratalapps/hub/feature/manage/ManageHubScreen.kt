@@ -33,7 +33,7 @@ import com.substratalapps.hub.ui.common.ScreenScaffold
 fun ManageHubScreen(screen: ScreenContext) {
     val capabilities by screen.appViewModel.capabilities.collectAsStateWithLifecycle()
     val sections = Destinations.tree.drop(1) // Personal lives in the bottom bar and Account
-        .map { it to it.items.filter { item -> item.visible(capabilities) } }
+        .map { it to it.items.filter { item -> item.isVisible(capabilities) } }
         .filter { it.second.isNotEmpty() }
 
     ScreenScaffold(screen) { padding ->

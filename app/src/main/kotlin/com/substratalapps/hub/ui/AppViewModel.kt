@@ -57,6 +57,11 @@ class AppViewModel @Inject constructor(
         }
     }
 
+    /** On every return to the foreground: rights and flags may have changed (CLIENT-ARCHITECTURE §5, §10). */
+    fun onForeground() {
+        if (session.value is SessionState.SignedIn) refreshCapabilities()
+    }
+
     fun refreshCapabilities() {
         viewModelScope.launch { runCatching { capabilitiesRepository.refresh() } }
     }

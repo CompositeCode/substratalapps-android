@@ -117,6 +117,17 @@ class ApiClientTest {
         }
         server.enqueue(json("""{"error":{"code":"forbidden","message":"no"}}""", 403))
         runCatching { apiCall { api.getUser() } }
-        assertEquals(listOf(ApiEvent.FORBIDDEN), seen)
+        assertEquals(listOf<ApiEvent>(ApiEvent.Forbidden), seen)
+    }
+
+    @Test
+    fun `a 501 reports the path so its feature flag can turn off`() = runTest {
+        val seen = mutableListOf<ApiEvent>()
+        backgroundScope.launch(kotlinx.coroutines.test.UnconfinedTestDispatcher(testScheduler)) {
+            events.flow.collect { seen += it }
+        }
+        server.enqueue(json("""{"error":{"code":"not_implemented","message":"no"}}""", 501))
+        runCatching { apiCall { api.listUsers() } }
+        assertEquals(listOf<ApiEvent>(ApiEvent.NotImplemented("/users")), seen)
     }
 }

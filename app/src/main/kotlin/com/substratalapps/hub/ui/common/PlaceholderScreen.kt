@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.substratalapps.hub.designsystem.EmptyState
 import com.substratalapps.hub.designsystem.IdText
 import com.substratalapps.hub.designsystem.Metrics
 import com.substratalapps.hub.designsystem.SectionCard
@@ -101,5 +102,17 @@ fun PlaceholderScreen(screen: ScreenContext) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+}
+
+/** A screen whose feature flag is off (CLIENT-ARCHITECTURE §10), reached by a link or a stale route. */
+@Composable
+fun FeatureOffScreen(screen: ScreenContext) {
+    ScreenScaffold(screen) { padding ->
+        EmptyState(
+            "Not available yet",
+            "${screen.spec.title} isn't turned on for Substratal yet. It'll appear here when it is.",
+            Modifier.padding(padding),
+        )
     }
 }
