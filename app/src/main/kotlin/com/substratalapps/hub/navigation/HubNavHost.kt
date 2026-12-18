@@ -13,7 +13,6 @@ import com.substratalapps.hub.feature.account.AccountScreen
 import com.substratalapps.hub.feature.apps.ApplicationsScreen
 import com.substratalapps.hub.feature.help.HelpScreen
 import com.substratalapps.hub.feature.manage.ManageHubScreen
-import com.substratalapps.hub.feature.ops.OpsOverviewScreen
 import com.substratalapps.hub.feature.settings.SettingsScreen
 import com.substratalapps.hub.feature.users.UsersScreen
 import com.substratalapps.hub.model.ScreenCatalog
@@ -46,7 +45,6 @@ val implementedScreens: Map<String, @Composable (ScreenContext) -> Unit> = mapOf
     "GLB-02" to { ManageHubScreen(it) },
     "USR-01" to { UsersScreen(it) },
     "APL-01" to { ApplicationsScreen(it) },
-    "OPS-01" to { OpsOverviewScreen(it) },
 )
 
 val screensOutsideShell = setOf("AUTH-01", "AUTH-02")

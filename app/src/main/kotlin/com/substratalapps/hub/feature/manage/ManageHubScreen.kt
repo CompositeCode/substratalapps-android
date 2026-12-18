@@ -26,7 +26,7 @@ import com.substratalapps.hub.navigation.ScreenContext
 import com.substratalapps.hub.ui.common.ScreenScaffold
 
 /**
- * GLB-02 Manage hub: on compact and medium layouts, Operations, Administration and Developer
+ * GLB-02 Manage hub: on compact and medium layouts, Administration and Developer
  * combined into one grouped list. Sections the person has no rights in are hidden.
  */
 @Composable

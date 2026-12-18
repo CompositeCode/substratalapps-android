@@ -37,9 +37,6 @@ data class Capabilities(
     val canManageTenants get() = has("tenants.manage")
     val canSendNotifications get() = has("notifications.send")
 
-    /** Proposed `operations.view` (API issue #47). Until it exists, superadmin-equivalent rights stand in. */
-    val canViewOperations get() = has("operations.view") || (canManageApplications && canManageRoles)
-
     val ownsApps get() = ownedAppIds.isNotEmpty()
 
     val showsAdministration

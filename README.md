@@ -1,6 +1,6 @@
 # Substratal for Android
 
-The Android management app for the [Substratal Apps Platform API](https://compositecode.github.io/substratalapps.com/). It's the Android build of the Substratal Hub defined in [substratalapps-applications-specs](https://github.com/CompositeCode/substratalapps-applications-specs), built admin-first, plus a new Operations section for monitoring the API.
+The Android management app for the [Substratal Apps Platform API](https://compositecode.github.io/substratalapps.com/). It's the Android build of the Substratal Hub defined in [substratalapps-applications-specs](https://github.com/CompositeCode/substratalapps-applications-specs), built admin-first. Like the iOS and desktop apps it leaves out the web-only Console (Operations, Security, Configuration, Reports, Integrations).
 
 Help pages live in the **Substratal Hub help center**, shared by every Hub app: <https://specs.substratalapps.com/help/> (source: `help/` in [substratalapps-applications-specs](https://github.com/CompositeCode/substratalapps-applications-specs)). Every screen's **?** button opens its page there.
 
@@ -25,7 +25,7 @@ The app sends the header from `ApiVersioning.CURRENT` (`core/model`) in `ApiHead
 ## Layout
 
 ```
-app/                 Shell, navigation (all 85 screens routable + deep-linked), screens, help links
+app/                 Shell, navigation (every catalog screen routable + deep-linked), screens, help links
 core/model/          ScreenCatalog (source of truth for screens), ApiVersioning, ImplementationStatus
 core/network/        OkHttp/Retrofit client: version header, auth, single-flight refresh, errors
 core/designsystem/   Substratal themes (5 light, 5 dark), brand assets, status badges, components
@@ -56,7 +56,7 @@ Then sign in as `admin@example.com` with the password `local admin passphrase`.
 
 ## Help and documentation
 
-- **Help links.** `HelpLinks` opens `screens/<id>.html` in the help center for design-package screens. Screens this app adds on its own (the `OPS-*` preview) open the help home, because the spec's `OPS-*` IDs are different web-only Console screens.
+- **Help links.** `HelpLinks` opens `screens/<id>.html` in the help center. A screen this app adds on its own (`ProposedScreens`, empty today) opens the help home instead, since it has no page there.
 - **Build status.** `make help-status` writes `build/help/android.json`, listing the screens this app has built. On every merge to `main`, `.github/workflows/help-status.yml` opens or updates a PR putting it at `help/apps/android.json` in the specs repo, then asks the help center to rebuild. Each screen's help page then shows "Android: Available in 0.1.0". It needs a `SPECS_DOCS_TOKEN` secret.
 - **API contract.** `openapi/v1/` pins the spec this build is checked against. `make api-coverage` fails if a screen calls an operation that isn't in it, and `api-spec-sync.yml` opens a PR here when the API's spec changes.
 - **Adding a screen.** Register it in `implementedScreens` and `ImplementationStatus`; unit tests fail if they disagree. Write its usage notes in the help center's `help/screens/<id>.md`.

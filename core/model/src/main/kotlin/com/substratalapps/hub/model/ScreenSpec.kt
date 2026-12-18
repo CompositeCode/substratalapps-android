@@ -2,12 +2,11 @@ package com.substratalapps.hub.model
 
 import kotlinx.serialization.Serializable
 
-/** Where a screen sits in the navigation tree (INFORMATION-ARCHITECTURE §1, plus Operations). */
+/** Where a screen sits in the navigation tree (INFORMATION-ARCHITECTURE §1). */
 @Serializable
 enum class Section(val label: String) {
     AUTH("Sign-in"),
     PERSONAL("Personal"),
-    OPERATIONS("Operations"),
     ADMINISTRATION("Administration"),
     DEVELOPER("Developer"),
     GLOBAL("Shell"),
@@ -19,7 +18,7 @@ enum class Phase(val label: String) {
     PHASE_2("Phase 2"),
     PHASE_3("Phase 3"),
 
-    /** Not in the design package yet: new screens this app proposes (Operations). */
+    /** Not in the design package: a screen this app adds on its own (see ProposedScreens). */
     PROPOSED("Proposed"),
 }
 
