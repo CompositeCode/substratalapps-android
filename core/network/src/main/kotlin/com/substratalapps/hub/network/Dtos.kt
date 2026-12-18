@@ -110,6 +110,40 @@ data class Session(
     val current: Boolean = false,
 )
 
+/**
+ * One path to an Application for a person (Access Control → Step 1). `free` and `subscription`
+ * rows are platform-managed: they can only be turned off and back on.
+ */
+@Serializable
+data class Entitlement(
+    val id: String,
+    @SerialName("user_id") val userId: String? = null,
+    @SerialName("organization_id") val organizationId: String? = null,
+    @SerialName("application_id") val applicationId: String,
+    val status: String,
+    val source: String,
+    @SerialName("order_id") val orderId: String? = null,
+    @SerialName("starts_at") val startsAt: String? = null,
+    @SerialName("ends_at") val endsAt: String? = null,
+    @SerialName("disabled_reason") val disabledReason: String? = null,
+    @SerialName("granted_via") val grantedVia: GrantedVia? = null,
+) {
+    val platformManaged: Boolean get() = source == "free" || source == "subscription"
+}
+
+@Serializable
+data class GrantedVia(
+    @SerialName("organization_id") val organizationId: String? = null,
+    @SerialName("member_decision") val memberDecision: String? = null,
+)
+
+/** `PATCH /entitlements/{id}` (with `If-Match`): turning access off or on. */
+@Serializable
+data class EntitlementPatch(
+    val status: String,
+    @SerialName("disabled_reason") val disabledReason: String? = null,
+)
+
 @Serializable
 data class RevokeAllRequest(@SerialName("keep_current") val keepCurrent: Boolean = false)
 
