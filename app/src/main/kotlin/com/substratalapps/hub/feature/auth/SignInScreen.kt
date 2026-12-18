@@ -52,7 +52,7 @@ import com.substratalapps.hub.help.HelpLinks
 
 /** AUTH-01 Sign in. SSO and passkeys stay hidden behind their flags (client OPEN-QUESTIONS #4). */
 @Composable
-fun SignInScreen(viewModel: AuthViewModel = hiltViewModel()) {
+fun SignInScreen(endedBy: String? = null, viewModel: AuthViewModel = hiltViewModel()) {
     val ui by viewModel.ui.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var email by rememberSaveable { mutableStateOf("") }
@@ -61,6 +61,11 @@ fun SignInScreen(viewModel: AuthViewModel = hiltViewModel()) {
     val canSubmit = email.contains('@') && password.isNotEmpty() && !ui.busy
 
     AuthFrame {
+        sessionEndedMessage(endedBy)?.let { message ->
+            Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
+                Text(message, Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
         Text("Sign in", style = MaterialTheme.typography.headlineMedium)
         Text(
             "Use your Substratal account.",
@@ -121,4 +126,13 @@ internal fun AuthFrame(content: @Composable () -> Unit) {
             }
         }
     }
+}
+
+/** Why the person is back at sign-in, when the API ended the session (COPY-AND-STATES errors). */
+internal fun sessionEndedMessage(endedBy: String?): String? = when (endedBy) {
+    null -> null
+    "session_revoked", "refresh_token_reused" -> "You were signed out from another device."
+    "account_suspended" -> "This account is suspended. Contact your administrator."
+    "test_user_expired" -> "This test account has expired."
+    else -> "Your session ended. Sign in again."
 }

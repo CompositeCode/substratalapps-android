@@ -34,15 +34,19 @@ class ApiHeadersInterceptor(
 
 /** Supplies and renews the platform session. Implemented by the data layer over secure storage. */
 interface SessionTokenProvider {
-    /** The current access token, or null when signed out. Memory only. */
-    fun accessToken(): String?
+    /**
+     * An access token to send now, or null when signed out. Renews it first if there is none in
+     * memory yet (the app opened offline) or it expires within a minute (proactive refresh).
+     */
+    fun validAccessToken(): String?
 
     /**
      * Exchanges the refresh token for a new session and persists the rotated refresh token before
-     * returning. Returns the new access token, or null if the session has ended. Must be
-     * single-flight: a parallel refresh reuses a rotated token, which the API treats as theft.
+     * returning. Returns the new access token, or null if it couldn't (offline, or the session has
+     * ended). [failedAccessToken] is the token that was just rejected, or null if there was none.
+     * Must be single-flight: a parallel refresh reuses a rotated token, which the API treats as theft.
      */
-    fun refreshBlocking(failedAccessToken: String): String?
+    fun refreshBlocking(failedAccessToken: String?): String?
 }
 
 /** Adds `Authorization: Bearer` when a session exists and the call didn't set its own. */
@@ -52,7 +56,7 @@ class AuthInterceptor(private val tokens: SessionTokenProvider) : Interceptor {
         if (request.header("Authorization") != null || request.header(NO_AUTH) != null) {
             return chain.proceed(request.newBuilder().removeHeader(NO_AUTH).build())
         }
-        val token = tokens.accessToken() ?: return chain.proceed(request)
+        val token = tokens.validAccessToken() ?: return chain.proceed(request)
         return chain.proceed(request.newBuilder().header("Authorization", "Bearer $token").build())
     }
 

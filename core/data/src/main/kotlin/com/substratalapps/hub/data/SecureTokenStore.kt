@@ -27,22 +27,30 @@ private val Context.secureStore: DataStore<Preferences> by preferencesDataStore(
  * Access tokens are never persisted.
  */
 @Singleton
-class SecureTokenStore @Inject constructor(@ApplicationContext private val context: Context) {
-    private val key = stringPreferencesKey("refresh_token")
+class SecureTokenStore @Inject constructor(@ApplicationContext private val context: Context) : SessionStore {
+    private val refreshKey = stringPreferencesKey("refresh_token")
+    private val userKey = stringPreferencesKey("user_id")
+    private val sessionKey = stringPreferencesKey("session_id")
 
-    suspend fun read(): String? {
-        val stored = context.secureStore.data.first()[key] ?: return null
-        return runCatching { decrypt(stored) }.getOrNull()
+    override suspend fun read(): StoredSession? {
+        val prefs = context.secureStore.data.first()
+        val sealed = prefs[refreshKey] ?: return null
+        val refreshToken = runCatching { decrypt(sealed) }.getOrNull() ?: return null
+        return StoredSession(refreshToken, prefs[userKey] ?: return null, prefs[sessionKey] ?: return null)
     }
 
-    /** Writes atomically before the new access token is used, so a crash can't lose the rotation. */
-    suspend fun write(refreshToken: String) {
-        val sealed = encrypt(refreshToken)
-        context.secureStore.edit { it[key] = sealed }
+    /** One atomic edit, written before the new access token is used, so a crash can't lose the rotation. */
+    override suspend fun write(session: StoredSession) {
+        val sealed = encrypt(session.refreshToken)
+        context.secureStore.edit {
+            it[refreshKey] = sealed
+            it[userKey] = session.userId
+            it[sessionKey] = session.sessionId
+        }
     }
 
-    suspend fun clear() {
-        context.secureStore.edit { it.remove(key) }
+    override suspend fun clear() {
+        context.secureStore.edit { it.clear() }
     }
 
     private fun secretKey(): SecretKey {
