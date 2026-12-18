@@ -18,7 +18,10 @@ import com.substratalapps.hub.feature.users.UsersScreen
 import com.substratalapps.hub.model.ScreenCatalog
 import com.substratalapps.hub.model.ScreenSpec
 import com.substratalapps.hub.ui.AppViewModel
+import com.substratalapps.hub.ui.common.FeatureOffScreen
 import com.substratalapps.hub.ui.common.PlaceholderScreen
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 /** Everything a screen needs from the shell. */
 class ScreenContext(
@@ -70,8 +73,13 @@ fun HubNavHost(
                 ),
             ) { entry ->
                 val context = ScreenContext(spec, entry, navController, appViewModel, spec.id in rootScreenIds)
+                val capabilities by appViewModel.capabilities.collectAsStateWithLifecycle()
                 val content = implementedScreens[spec.id]
-                if (content != null) content(context) else PlaceholderScreen(context)
+                when {
+                    !capabilities.screenEnabled(spec.id) -> FeatureOffScreen(context)
+                    content != null -> content(context)
+                    else -> PlaceholderScreen(context)
+                }
             }
         }
         composable(HELP_ROUTE) { HelpScreen(onBack = { navController.popBackStack() }) }

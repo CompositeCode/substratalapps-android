@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import com.substratalapps.hub.help.HelpLinks
 import com.substratalapps.hub.navigation.Destinations
 import com.substratalapps.hub.navigation.ScreenContext
+import com.substratalapps.hub.network.Announcement
 import com.substratalapps.hub.network.ApiVersionStatus
 
 /**
@@ -83,5 +84,24 @@ fun ApiVersionBanner(status: ApiVersionStatus) {
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+    }
+}
+
+/** The platform-wide announcement from `GET /platform/settings` (GLB-03), shown above every screen. */
+@Composable
+fun AnnouncementBanner(announcement: Announcement?) {
+    if (announcement == null) return
+    val colors = MaterialTheme.colorScheme
+    val (container, content) = when (announcement.level) {
+        "critical" -> colors.errorContainer to colors.onErrorContainer
+        "warning" -> colors.tertiaryContainer to colors.onTertiaryContainer
+        else -> colors.secondaryContainer to colors.onSecondaryContainer
+    }
+    Surface(color = container, contentColor = content, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            announcement.text,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+        )
     }
 }

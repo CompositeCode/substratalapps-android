@@ -32,6 +32,9 @@ data class NavItem(
     val visible: (Capabilities) -> Boolean = { true },
 ) {
     val screen: ScreenSpec get() = ScreenCatalog.byId(screenId)
+
+    /** Shown when the person has the rights (IA §2) and the screen's feature flag is on. */
+    fun isVisible(capabilities: Capabilities) = visible(capabilities) && capabilities.screenEnabled(screenId)
 }
 
 data class NavSection(val title: String?, val items: List<NavItem>)

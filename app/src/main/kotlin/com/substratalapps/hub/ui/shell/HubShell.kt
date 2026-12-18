@@ -38,6 +38,7 @@ import com.substratalapps.hub.navigation.HubNavHost
 import com.substratalapps.hub.navigation.NavItem
 import com.substratalapps.hub.navigation.switchTo
 import com.substratalapps.hub.ui.AppViewModel
+import com.substratalapps.hub.ui.common.AnnouncementBanner
 import com.substratalapps.hub.ui.common.ApiVersionBanner
 
 /** Expanded width: ≥ 840 dp shows the full tree in a permanent drawer (PLATFORM-SPEC §2). */
@@ -70,6 +71,7 @@ fun HubShell(appViewModel: AppViewModel) {
     val content: @Composable () -> Unit = {
         Column(Modifier.fillMaxSize()) {
             ApiVersionBanner(apiVersion)
+            AnnouncementBanner(capabilities.announcement)
             HubNavHost(
                 navController = navController,
                 appViewModel = appViewModel,
@@ -89,7 +91,7 @@ fun HubShell(appViewModel: AppViewModel) {
             content = content,
         )
     } else {
-        val items = Destinations.compact.filter { it.visible(capabilities) }
+        val items = Destinations.compact.filter { it.isVisible(capabilities) }
         NavigationSuiteScaffold(
             navigationSuiteItems = {
                 items.forEach { item ->
@@ -121,7 +123,7 @@ private fun FullTreeDrawer(
             )
             Spacer(Modifier.height(16.dp))
             Destinations.tree.forEach { section ->
-                val visible = section.items.filter { it.visible(capabilities) }
+                val visible = section.items.filter { it.isVisible(capabilities) }
                 if (visible.isEmpty()) return@forEach
                 section.title?.let {
                     Text(
